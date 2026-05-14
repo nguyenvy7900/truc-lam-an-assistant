@@ -1,0 +1,1470 @@
+ ▐▛███▜▌   Claude Code v2.1.138
+▝▜█████▛▘  Opus 4.7 · Claude Team
+  ▘▘ ▝▝    ~\claude\truc-lam-an-assistant
+
+❯ d:\Downloads\z7826239183274_bc88a024922b8a97d29a0c2ddfe28f9e.jpg đây là bài   
+  tập về nhà của tôi, hiện tại tôi chưa có ý tưởng gì? hãy gợi ý cho tôi nhé    
+
+  Read 1 file (ctrl+o to expand)
+
+● Mình đã xem bài tập rồi. Tóm tắt yêu cầu để chắc chắn cùng hiểu:
+
+  Cần làm:
+  - Tạo 1 repo GitHub có folder .claude/ chứa /agents (≥2 sub agents) và /skills
+   (≥2 skills mỗi agent)
+  - Giao 1 nhiệm vụ lớn cho Claude Code → nó tự chia việc cho các sub agent
+  - Nộp: repo GitHub + file .txt export hội thoại + các file output
+
+  ---
+  Gợi ý 4 hướng "nhiệm vụ lớn" gắn với công việc thật của chị:
+
+  1. Trợ lý nội dung Shop Trúc Lâm An (mình recommend nhất)
+
+  Nhiệm vụ lớn: "Cho 1 sản phẩm mới (vd: vòng trầm hương), tạo trọn bộ nội dung 
+  đăng Shopee + Facebook + Instagram"
+  - Agent A – Shopee Writer: skills viet-mo-ta-6-phan, dat-ten-san-pham-SEO
+  - Agent B – Social Media: skills viet-caption-FB-tam-su, viet-caption-IG-ngan
+
+  2. Trợ lý ra đề tiếng Trung (gắn với BTVN web HSK)
+
+  Nhiệm vụ lớn: "Cho 1 chủ đề HSK, sinh đề bài cho cả 4 kỹ năng"
+  - Agent A – Nghe/Đọc: skills tao-de-nghe, tao-de-doc-hieu
+  - Agent B – Nói/Viết: skills tao-de-noi, tao-de-viet-cau
+
+  3. Trợ lý xây brand Ngọc Phúc Linh
+
+  Nhiệm vụ lớn: "Lên kế hoạch content 1 tuần cho FB + IG"
+  - Agent A – Planner: skills lap-lich-content-7-ngay, chon-chu-de-phong-thuy
+  - Agent B – Writer: skills viet-bai-FB, viet-caption-IG
+
+  4. Trợ lý tự động hóa Excel/file (gắn với Python chị đang học)
+
+  Nhiệm vụ lớn: "Đọc file đơn hàng Shopee, lọc + thống kê + xuất báo cáo"
+  - Agent A – Data: skills doc-file-excel, loc-don-hang
+  - Agent B – Report: skills tao-bao-cao-txt, ve-bieu-do-don-gian
+
+  ---
+  Chị thấy hướng nào hợp ý nhất? Em sẽ hướng dẫn cụ thể từng bước tạo folder,
+  viết file agent, file skill, và push lên GitHub. (Hướng 1 là dễ làm nhất vì
+  chị đã có sẵn template 6 phần rồi.)
+
+✻ Baked for 28s
+
+❯ 1                                                                             
+
+● Tuyệt! Chị chọn Hướng 1 – Trợ lý nội dung Shop Trúc Lâm An. Em mô tả rõ kế
+  hoạch trước, chị duyệt rồi em mới bắt tay làm nhé.
+
+  ---
+  Kế hoạch chi tiết
+
+  Cấu trúc repo truc-lam-an-assistant/
+
+  truc-lam-an-assistant/
+  ├── .claude/
+  │   ├── agents/
+  │   │   ├── shopee-writer.md      ← Sub agent 1
+  │   │   └── social-media.md        ← Sub agent 2
+  │   └── skills/
+  │       ├── viet-mo-ta-6-phan/
+  │       │   └── SKILL.md
+  │       ├── dat-ten-san-pham-seo/
+  │       │   └── SKILL.md
+  │       ├── viet-caption-fb-tam-su/
+  │       │   └── SKILL.md
+  │       └── viet-caption-ig-ngan/
+  │           └── SKILL.md
+  ├── inputs/
+  │   └── san-pham-moi.md            ← Thông tin sản phẩm chị nhập
+  ├── outputs/                        ← Claude sẽ ghi kết quả vào đây
+  ├── chat-history.txt                ← File export /export
+  └── README.md
+
+  Nhiệm vụ lớn sẽ giao Claude Code
+
+  ▎ "Đọc file inputs/san-pham-moi.md, tạo trọn bộ nội dung marketing: mô tả 
+  ▎ Shopee 6 phần, tên sản phẩm SEO, caption FB tâm sự, caption IG ngắn. Lưu mỗi
+  ▎  loại 1 file vào outputs/."
+
+  Claude Code sẽ tự gọi:
+  - shopee-writer agent → dùng skill viet-mo-ta-6-phan + dat-ten-san-pham-seo
+  - social-media agent → dùng skill viet-caption-fb-tam-su +
+  viet-caption-ig-ngan
+
+  Các bước em sẽ làm
+
+  1. Tạo folder C:\Users\Admin\claude\truc-lam-an-assistant\ với cấu trúc trên
+  2. Viết 2 file agent (mô tả vai trò + khi nào dùng skill nào)
+  3. Viết 4 file skill (hướng dẫn cụ thể từng nhiệm vụ – em sẽ lấy template 6
+  phần chị đã có)
+  4. Tạo file inputs/san-pham-moi.md mẫu (vd: vòng trầm hương) để chị thử
+  5. Viết README.md hướng dẫn cách chạy
+  6. Hướng dẫn chị: mở Claude Code tại folder đó → giao nhiệm vụ lớn → xem agent
+   tự chia việc → /export ra .txt → push lên GitHub
+
+  ---
+  Em cần chị xác nhận 2 điều trước khi làm:
+
+  1. Sản phẩm mẫu để test: chị muốn em dùng vòng trầm hương, vòng đá thạch anh,
+  hay sản phẩm khác cụ thể của shop?
+  2. Đã có repo GitHub chưa? Chị đã từng dùng GitHub/git chưa, hay em cần hướng
+  dẫn từ bước cài đặt + tạo repo mới?
+
+  Chị trả lời 2 câu này em làm tiếp ạ.
+
+✻ Baked for 19s
+
+❯ cấu trúc repo tôi muốn chia là agent-shopee-writer thì có 2 skill là          
+  viet-mo-ta-6-phan và dat-ten-san-pham-seo và agent-social-media thì có 2      
+  skill là viet-caption-fb-tam-su, viet-caption-ig-ngan, viet-caption-quang-cao 
+
+● Em hiểu rồi! Cấu trúc mới sẽ là:
+
+  .claude/
+  ├── agents/
+  │   ├── shopee-writer.md
+  │   └── social-media.md
+  └── skills/
+      ├── shopee-writer/                    ← nhóm skill theo agent
+      │   ├── viet-mo-ta-6-phan/SKILL.md
+      │   └── dat-ten-san-pham-seo/SKILL.md
+      └── social-media/
+          ├── viet-caption-fb-tam-su/SKILL.md
+          ├── viet-caption-ig-ngan/SKILL.md
+          └── viet-caption-quang-cao/SKILL.md
+
+  Tổng: 2 agent, agent shopee-writer có 2 skill, agent social-media có 3 skill
+  (thêm viet-caption-quang-cao). Đúng ý chị chưa ạ?
+
+  ---
+  Em vẫn cần chị trả lời 2 câu hỏi trước đó để làm tiếp:
+
+  1. Sản phẩm mẫu test: vòng trầm hương / vòng đá thạch anh / sản phẩm nào khác?
+  2. GitHub: chị đã có tài khoản + biết dùng git chưa, hay em cần hướng dẫn từ
+  đầu?
+
+✻ Sautéed for 11s
+
+❯ 1. vòng gỗ tử đàn, vòng ngọc bích, vòng chỉ charm kim tiền vàng, vòng chỉ đỏ  
+  thạch anh dâu tây, đây là 4 sản phẩm mới. 2.tôi đã liên kết với git rồi       
+
+● Tốt rồi! Em xem qua folder Trúc Lâm An sẵn có để lấy template 6 phần chị đang
+  dùng, rồi tạo cấu trúc mới.
+
+  Read 1 file, listed 1 directory (ctrl+o to expand)
+
+● Em đã có template 6 phần rồi. Bắt đầu tạo workspace.
+
+● Bash(mkdir -p "C:/Users/Admin/claude/truc-lam-an-assistant/.claude/agents"
+      "C:/Users/Admin/claude/truc-lam-an-assistant/.claude/skills/shopee-writer/
+      viet-mo-ta-6-pha…)
+  ⎿  Done
+
+● Write(.claude\agents\shopee-writer.md)
+  ⎿  Wrote 29 lines to .claude\agents\shopee-writer.md
+      2 name: shopee-writer
+      3 description: Viết nội dung đăng Shopee cho shop phong thủy/tâm li
+        c đặt tên sản phẩm chuẩn SEO. Đảm bảo giọng văn Phật giáo, dùng t
+        ừ vựng tâm linh (pháp khí, chánh niệm, trì chú...), diễn đạt giảm
+         nhẹ ("có thể giúp", "theo quan niệm phong thủy").
+      5 ---ls: Read, Write, Glob, Grep
+      6 
+      8 # Shopee Writer Agent — Trúc Lâm An
+      9 Bạn là chuyên gia viết nội dung Shopee cho shop **Trúc Lâm An** —
+         chuyên vòng tay, charm phong thủy đã được trì chú tại chùa.
+     … +31 lines (ctrl+o to expand)
+
+● Tiếp tục tạo các file còn lại.
+
+● Write(.claude\agents\social-media.md)
+  ⎿  Wrote 29 lines to .claude\agents\social-media.md
+      2 name: social-media
+      3 description: Viết caption cho Facebook, Instagram, và bài quảng c
+        áo cho shop phong thủy Trúc Lâm An. Dùng khi cần tạo nội dung mạn
+        IG ngắn cô đọng, và caption quảng cáo có CTA mua hàng.âm sự dài, 
+      4 tools: Read, Write, Glob, Grep
+      5 ---
+      7 # Social Media Agent — Trúc Lâm An
+      8 
+      9 Bạn là chuyên gia viết caption mạng xã hội cho shop **Trúc Lâm An
+        ** — vòng tay, charm phong thủy đã trì chú tại chùa.
+     … +28 lines (ctrl+o to expand)
+
+● Write(inputs\01-vong-go-tu-dan.md)
+  ⎿  Wrote 28 lines to inputs\01-vong-go-tu-dan.md
+      2 # Vòng gỗ Tử Đàn
+      3 ## Thông tin cơ bản
+      4 - **Loại:** Vòng tay
+      5 - **Chất liệu chính:** Gỗ tử đàn (gỗ đàn hương tím / Red Sandalwo
+        od) tự nhiên
+      6 - **Charm/Phụ kiện:** (chưa có / có thể thêm charm chữ Phúc, hoa 
+        sen — tuỳ chị bổ sung)
+      7 - **Màu sắc:** Đỏ nâu trầm, vân gỗ rõ
+      8 - **Kích thước hạt:** 8mm / 10mm / 12mm
+      9 - **Mùi hương:** Thơm dịu, ấm
+     … +21 lines (ctrl+o to expand)
+
+● Write(inputs\02-vong-ngoc-bich.md)
+  ⎿  Wrote 27 lines to inputs\02-vong-ngoc-bich.md
+       2 # Vòng Ngọc Bích
+       3 ## Thông tin cơ bản
+       4 - **Loại:** Vòng tay
+       5 - **Chất liệu chính:** Đá ngọc bích (Jadeite / Nephrite) tự nhiê
+         n
+         harm Tỳ Hưu, charm Phật)uỳ chị bổ sung — có thể có charm vàng, c
+       7 - **Màu sắc:** Xanh lục đậm/nhạt, có thể có vân
+       8 - **Kích thước hạt:** 8mm / 10mm / 12mm
+       9 
+      10 ## Đặc điểm
+     … +18 lines (ctrl+o to expand)
+
+● Write(inputs\03-vong-chi-charm-kim-tien-vang.md)
+  ⎿  Wrote 28 lines to inputs\03-vong-chi-charm-kim-tien-vang.md
+       2 # Vòng Chỉ Charm Kim Tiền Vàng
+       3 ## Thông tin cơ bản
+       4 - **Loại:** Vòng chỉ (vòng dệt tay)
+       5 - **Chất liệu chính:** Chỉ đỏ / chỉ ngũ sắc (chị bổ sung màu cụ 
+         thể)
+       6 - **Charm:** Đồng tiền vàng (kim tiền) — biểu tượng tài lộc
+       7 - **Màu chỉ:** Đỏ / vàng / ngũ sắc (tuỳ chị)
+       8 - **Cách thắt:** Thắt nút may mắn (nút Trung Hoa)
+       9 
+      10 ## Đặc điểm
+     … +19 lines (ctrl+o to expand)
+
+● Write(inputs\04-vong-chi-do-thach-anh-dau-tay.md)
+  ⎿  Wrote 30 lines to inputs\04-vong-chi-do-thach-anh-dau-tay.md
+       2 # Vòng Chỉ Đỏ Thạch Anh Dâu Tây
+       3 ## Thông tin cơ bản
+       4 - **Loại:** Vòng chỉ kết hợp đá
+          Quartz) tự nhiênnh:** Chỉ đỏ + đá thạch anh dâu tây (Strawberry
+       6 - **Charm/Phụ kiện:** (tuỳ chị — có thể thêm charm trái tim, cha
+         rm bạc)
+         bên trong)c:** Hồng dâu tự nhiên, có ánh kim óng (do khoáng vật 
+       8 - **Kích thước hạt:** 6mm / 8mm
+       9 
+      10 ## Đặc điểm
+     … +25 lines (ctrl+o to expand)
+● Write(README.md)
+  ⎿  Wrote 71 lines to README.md
+       2 # Trúc Lâm An Assistant
+       3 Workspace Claude Code cho shop phong thủy **Trúc Lâm An** — tự đ
+         ộng tạo nội dung Shopee + mạng xã hội cho sản phẩm mới.
+       4 
+       5 ## Cấu trúc
+       6 
+       7 ```
+       8 truc-lam-an-assistant/
+       9 ├── .claude/
+      10 │   ├── agents/
+     … +67 lines (ctrl+o to expand)
+
+● Write(.claude\skills\shopee-writer\viet-mo-ta-6-phan\SKILL.md)
+  ⎿  Wrote 60 lines to
+     .claude\skills\shopee-writer\viet-mo-ta-6-phan\SKILL.md
+       2 name: viet-mo-ta-6-phan
+       3 description: Viết mô tả sản phẩm Shopee theo cấu trúc 6 phần chu
+         ẩn của shop Trúc Lâm An (Mở bài, Thông tin SP, Ý nghĩa tâm linh,
+         ô tả Shopee đầy đủ cho 1 sản phẩm vòng/charm phong thủy.ần tạo m
+       4 ---
+       5 
+       7 # Skill: Viết mô tả Shopee 6 phần
+       8 ## Cấu trúc BẮT BUỘC (theo đúng thứ tự)
+       9 
+      10 ### Phần 1 — Câu mở bài (2-3 dòng)
+     … +59 lines (ctrl+o to expand)
+
+● Write(.claude\skills\shopee-writer\dat-ten-san-pham-seo\SKILL.md)
+  ⎿  Wrote 37 lines to
+     .claude\skills\shopee-writer\dat-ten-san-pham-seo\SKILL.md
+       2 name: dat-ten-san-pham-seo
+       3 description: Đặt tên sản phẩm Shopee chuẩn SEO cho shop phong th
+         ủy Trúc Lâm An. Tên gồm Loại + Chất liệu + Đặc điểm nổi bật + Cô
+       4 ---dụng/Đối tượng, dài 60-80 ký tự, chứa từ khóa khách hay tìm.
+       5 
+       6 # Skill: Đặt tên sản phẩm Shopee SEO
+       8 ## Công thức
+       9 ```
+      10 [Loại SP] [Chất liệu chính] [Đặc điểm/Charm] - [Công dụng hoặc Đ
+         ối tượng]
+     … +39 lines (ctrl+o to expand)
+
+● Write(.claude\skills\social-media\viet-caption-fb-tam-su\SKILL.md)
+  ⎿  Wrote 46 lines to
+     .claude\skills\social-media\viet-caption-fb-tam-su\SKILL.md
+       2 name: viet-caption-fb-tam-su
+       3 description: Viết caption Facebook phong cách tâm sự, kể chuyện 
+         cho shop phong thủy Trúc Lâm An. Dài 200-400 từ, mở đầu bằng câu
+          chuyện/trải nghiệm, dẫn dắt mượt đến sản phẩm, không hô hào.
+       4 ---
+       6 # Skill: Caption FB Tâm Sự
+       7 
+       8 ## Độ dài: 200-400 từ
+       9 
+      10 ## Cấu trúc 4 đoạn
+     … +41 lines (ctrl+o to expand)
+
+● Write(.claude\skills\social-media\viet-caption-ig-ngan\SKILL.md)
+  ⎿  Wrote 47 lines to
+     .claude\skills\social-media\viet-caption-ig-ngan\SKILL.md
+       2 name: viet-caption-ig-ngan
+       3 description: Viết caption Instagram ngắn gọn, đẹp, có nhịp điệu 
+         cho shop phong thủy Trúc Lâm An. Dài 50-100 từ, mỗi câu xuống dò
+         ng, kèm hashtag chuẩn IG.
+       4 ---
+       6 # Skill: Caption IG Ngắn
+       7 
+       8 ## Độ dài: 50-100 từ
+       9 
+      10 ## Cấu trúc
+     … +39 lines (ctrl+o to expand)
+
+● Write(.claude\skills\social-media\viet-caption-quang-cao\SKILL.md)
+  ⎿  Wrote 49 lines to
+     .claude\skills\social-media\viet-caption-quang-cao\SKILL.md
+       2 name: viet-caption-quang-cao
+       3 description: Viết caption quảng cáo có CTA mạnh, ưu đãi, kêu gọi
+          mua hàng cho shop phong thủy Trúc Lâm An. Dùng cho FB Ads, bài 
+          nhưng có yếu tố thúc đẩy hành động. sale. Vẫn giữ tone tâm linh
+       4 ---
+       5 
+       7 # Skill: Caption Quảng Cáo (FB Ads / Bán Hàng)
+       8 ## Độ dài: 150-250 từ
+       9 
+      10 ## Cấu trúc AIDA (Attention - Interest - Desire - Action)
+     … +43 lines (ctrl+o to expand)
+
+❯ hãy tiếp tục                                                                  
+
+● Bash(cd "C:/Users/Admin/claude/truc-lam-an-assistant" && find . -type f |
+      sort)
+  ⎿  ./.claude/agents/shopee-writer.md
+     ./.claude/agents/social-media.md
+     ./.claude/skills/shopee-writer/dat-ten-san-pham-seo/SKILL.md
+     … +9 lines (ctrl+o to expand)
+
+● Xong rồi! Workspace đã đầy đủ:
+
+  truc-lam-an-assistant/
+  ├── .claude/
+  │   ├── agents/        → 2 file (shopee-writer, social-media)
+  │   └── skills/
+  │       ├── shopee-writer/   → 2 skill
+  │       └── social-media/    → 3 skill
+  ├── inputs/            → 4 file sản phẩm
+  ├── outputs/           → (trống, Claude sẽ tự ghi vào)
+  └── README.md
+
+  ---
+  Việc tiếp theo chị tự làm (em hướng dẫn từng bước)
+
+  Bước 1 — Mở Claude Code tại folder mới
+
+  Mở PowerShell, gõ:
+  cd C:\Users\Admin\claude\truc-lam-an-assistant
+  claude
+  (Tức là thoát Claude Code hiện tại rồi mở lại tại folder này, Claude mới nhận 
+  được .claude/agents và .claude/skills của riêng project này.)
+
+  Bước 2 — Bổ sung thông tin sản phẩm
+
+  Trước khi giao việc lớn, chị mở 4 file trong inputs/ xem có cần sửa/bổ sung gì
+   không (giá, charm cụ thể, màu chỉ... — em đã ghi sẵn chỗ chị bổ sung rồi).
+
+  Bước 3 — Giao nhiệm vụ lớn
+
+  Trong Claude Code, copy-paste prompt này:
+
+  ▎ Đọc tất cả file trong folder inputs/. Với mỗi sản phẩm, hãy tạo trọn bộ nội 
+  ▎ dung marketing bằng cách giao việc cho các sub-agent:
+  ▎
+  ▎ - shopee-writer lo phần Shopee: tên SP chuẩn SEO + mô tả 6 phần đầy đủ
+  ▎ - social-media lo phần mạng xã hội: caption FB tâm sự + caption IG ngắn + 
+  ▎ caption quảng cáo
+  ▎
+  ▎ Lưu kết quả vào outputs/: mỗi sản phẩm 2 file <ten-sp>-shopee.md và 
+  ▎ <ten-sp>-social.md.
+
+  Bước 4 — Export hội thoại
+
+  Sau khi Claude làm xong, gõ trong Claude Code:
+  /export chat-history.txt
+
+  Bước 5 — Push lên GitHub
+
+  cd C:\Users\Admin\claude\truc-lam-an-assistant
+  git init
+  git add .
+  git commit -m "BTVN buổi 4 - Trúc Lâm An assistant"
+  Sau đó tạo repo mới trên GitHub (tên gợi ý: truc-lam-an-assistant), copy link
+  .git rồi:
+  git remote add origin <link-repo>.git
+  git branch -M main
+  git push -u origin main
+
+  ---
+  Chị thử Bước 1 trước rồi báo em xem mở được Claude Code tại folder mới chưa,
+  có thấy 2 agents khi gõ /agents không. Nếu OK em hướng dẫn tiếp.
+
+✻ Cooked for 30s
+
+❯ thử kiểm tra xem tôi đã mở chưa                                               
+
+  Listed 1 directory (ctrl+o to expand)
+
+● Em chưa thấy dấu hiệu chị đã mở Claude Code tại folder mới ạ.
+
+  Cụ thể: em đang chạy ở session Claude Code cũ tại C:\Users\Admin\claude\ — em
+  không "nhìn xuyên" được sang session khác. Cách em kiểm tra gián tiếp: nếu chị
+   mở Claude Code ở folder mới và bấm cho phép bất cứ tool nào, hệ thống sẽ tự
+  tạo file .claude/settings.local.json ở folder đó. Hiện file này chưa tồn tại →
+   khả năng cao là chị chưa mở, hoặc mới mở nhưng chưa thao tác gì.
+
+  Cách chị tự kiểm tra cho chắc:
+
+  1. Mở PowerShell mới (không phải cửa sổ Claude Code hiện tại), gõ:
+  cd C:\Users\Admin\claude\truc-lam-an-assistant
+  claude
+  2. Khi Claude Code mở lên, gõ lệnh /agents rồi Enter
+  3. Nếu thấy danh sách 2 agent: shopee-writer và social-media → đã mở đúng
+  folder ✅
+  4. Nếu không thấy → chị báo em, có thể đang mở sai folder
+
+  Chị thử rồi báo lại em ạ.
+
+✻ Sautéed for 23s
+
+※ recap: Đang xây workspace Claude Code cho BTVN buổi 4 ở `C:\Users\Admin\claude\truc-lam-an-assistant\` với 2 agents và 5 skills, các file đã tạo xong. Việc tiếp theo: chị mở Claude Code tại folder đó và gõ `/agents` để kiểm tra thấy 2 agent chưa. (disable recaps in /config)
+
+❯ đã mở và thấy                                                                 
+
+● Tuyệt vời! Vậy là setup đã đúng. Giờ chị chuyển sang Claude Code mới đó và làm
+   2 bước tiếp:
+
+  ---
+  Bước 1 — Bổ sung thông tin sản phẩm (tùy chọn)
+
+  Mở 4 file trong inputs/ xem có gì cần sửa/bổ sung không (giá, charm, màu cụ
+  thể...). Nếu thấy ổn rồi thì bỏ qua bước này.
+
+  Bước 2 — Giao nhiệm vụ lớn
+
+  Trong Claude Code mới (folder truc-lam-an-assistant), copy-paste nguyên đoạn
+  dưới:
+
+  Đọc tất cả file trong folder inputs/. Với mỗi sản phẩm, hãy tạo trọn bộ nội
+  dung marketing bằng cách giao việc cho các sub-agent:
+
+  - shopee-writer lo phần Shopee: tên SP chuẩn SEO + mô tả 6 phần đầy đủ
+  - social-media lo phần mạng xã hội: caption FB tâm sự + caption IG ngắn +
+  caption quảng cáo
+
+  Lưu kết quả vào outputs/: mỗi sản phẩm 2 file <ten-sp>-shopee.md và
+  <ten-sp>-social.md.
+
+  ---
+  Mẹo quan sát: Khi chạy, chị để ý sẽ thấy Claude Code in ra dòng kiểu
+  "Delegating to shopee-writer agent..." hoặc "Using skill viet-mo-ta-6-phan..."
+   — đó là dấu hiệu nó đang phân việc đúng cho sub-agent và skill.
+
+  Chị chạy thử rồi báo em kết quả nhé:
+  - Nếu xong xuôi → em hướng dẫn /export và push GitHub
+  - Nếu có lỗi/agent không tự gọi → chị copy nguyên đoạn lỗi gửi em
+
+✻ Sautéed for 14s
+
+❯ bạn cùng tôi xây dựng agent xem cần những kỹ năng gì và quy trình agent như   
+  nào chứ                                                                       
+
+● Đúng rồi, em xin lỗi đã làm hơi nhanh. Mình ngồi lại bàn kỹ nhé.
+
+  ---
+  Triết lý thiết kế agent + skill
+
+  Agent = một "nhân viên" có vai trò cụ thể, biết khi nào nên làm gì.
+  Skill = "tài liệu hướng dẫn nghề" cho 1 nhiệm vụ cụ thể, agent đọc rồi làm
+  theo.
+
+  Quy tắc:
+  - 1 agent nên có vai trò rõ ràng, không chồng lấn với agent khác
+  - 1 skill nên chỉ làm 1 việc duy nhất (single responsibility) — không gộp
+  nhiều việc
+  - Agent biết gọi skill nào, khi nào — đó là não bộ điều phối
+
+  ---
+  Cùng phân tích từng agent
+
+  🟦 Agent 1 — shopee-writer
+
+  Mục tiêu cuối cùng: Có 1 bài đăng Shopee hoàn chỉnh, đăng lên là chốt đơn
+  được.
+
+  Để đăng Shopee, cần những gì? Mình liệt kê hết:
+
+  ┌─────┬──────────────────────────────────┬─────────────────────────┐
+  │  #  │               Cần                │    Đã có skill chưa?    │
+  ├─────┼──────────────────────────────────┼─────────────────────────┤
+  │ 1   │ Tên sản phẩm chuẩn SEO           │ ✅ dat-ten-san-pham-seo │
+  ├─────┼──────────────────────────────────┼─────────────────────────┤
+  │ 2   │ Mô tả 6 phần đầy đủ              │ ✅ viet-mo-ta-6-phan    │
+  ├─────┼──────────────────────────────────┼─────────────────────────┤
+  │ 3   │ Danh sách hashtag/từ khóa Shopee │ ❌ chưa có              │
+  ├─────┼──────────────────────────────────┼─────────────────────────┤
+  │ 4   │ Phân loại sản phẩm (size, màu)   │ ❌ chưa có              │
+  ├─────┼──────────────────────────────────┼─────────────────────────┤
+  │ 5   │ Giá bán đề xuất + giá khuyến mãi │ ❌ chưa có              │
+  └─────┴──────────────────────────────────┴─────────────────────────┘
+
+  → Câu hỏi cho chị: Mình có cần thêm skill nào trong số 3-4-5 không? Hay 2
+  skill hiện tại là đủ cho BTVN?
+
+  Quy trình agent shopee-writer:
+  1. Đọc input sản phẩm
+  2. Gọi skill dat-ten-san-pham-seo → tạo 3 phương án tên
+  3. Gọi skill viet-mo-ta-6-phan → tạo mô tả
+  4. Ghép vào 1 file <ten-sp>-shopee.md → lưu outputs/
+
+  ---
+  🟩 Agent 2 — social-media
+
+  Mục tiêu cuối cùng: Có nội dung đăng lên Facebook + Instagram, vừa xây thương
+  hiệu vừa bán hàng.
+
+  Để đăng social, cần gì?
+
+  ┌─────┬─────────────────────────────────────┬───────────────────────────┐
+  │  #  │                 Cần                 │     Đã có skill chưa?     │
+  ├─────┼─────────────────────────────────────┼───────────────────────────┤
+  │ 1   │ Caption FB kể chuyện (xây brand)    │ ✅ viet-caption-fb-tam-su │
+  ├─────┼─────────────────────────────────────┼───────────────────────────┤
+  │ 2   │ Caption IG ngắn đẹp                 │ ✅ viet-caption-ig-ngan   │
+  ├─────┼─────────────────────────────────────┼───────────────────────────┤
+  │ 3   │ Caption quảng cáo có CTA (bán hàng) │ ✅ viet-caption-quang-cao │
+  ├─────┼─────────────────────────────────────┼───────────────────────────┤
+  │ 4   │ Gợi ý ý tưởng hình ảnh/concept chụp │ ❌ chưa có                │
+  ├─────┼─────────────────────────────────────┼───────────────────────────┤
+  │ 5   │ Lịch đăng (sáng/tối, ngày nào hợp)  │ ❌ chưa có                │
+  └─────┴─────────────────────────────────────┴───────────────────────────┘
+
+  → Câu hỏi cho chị: Skill 4 (concept ảnh) khá hay đấy — chụp sản phẩm phong
+  thủy cần "vibe" cụ thể (ánh nến, gỗ, hoa sen...). Có thêm không?
+
+  Quy trình agent social-media:
+  1. Đọc input sản phẩm
+  2. Gọi skill viet-caption-fb-tam-su → caption FB
+  3. Gọi skill viet-caption-ig-ngan → caption IG
+  4. Gọi skill viet-caption-quang-cao → caption ads
+  5. Ghép vào 1 file <ten-sp>-social.md → lưu outputs/
+
+  ---
+  Câu hỏi để chị quyết
+
+  1. Có muốn em thêm skill mới nào không? (em recommend goi-y-concept-anh cho
+  social-media — vì shop bán mặt hàng cần thẩm mỹ cao)
+  2. Quy trình em đề xuất ở trên đã đúng cách chị làm thực tế chưa? Hay chị
+  thường có bước nào riêng (vd: check giá thị trường, xem đối thủ)?
+  3. Có muốn em đổi tên agent/skill nào cho dễ nhớ hơn không?
+
+  Chị trả lời từng câu, em sẽ tinh chỉnh lại workspace cho khớp với cách chị làm
+   việc thật.
+
+✻ Worked for 30s
+
+❯ agent 1: tôi cần tên sp chuẩn SEO, trong phần mô tả sp lồng ghép từ khoá seo  
+  và có hastag. agent 2: có những bài viết tôi muốn viết dạng chia sẻ kiến      
+  thức, lồng ghép nhẹ nhàng sản phẩm hoặc không, thì đâu cần input sản phẩm đâu 
+
+● Hiểu rồi, 2 ý của chị đều rất quan trọng. Em phân tích lại:
+
+  ---
+  🟦 Agent 1 — shopee-writer (cần điều chỉnh)
+
+  Chị muốn cả 2 việc đều dính SEO → em đề xuất tách thêm 1 skill riêng để nghiên
+   cứu từ khóa:
+
+  Skill: nghien-cuu-tu-khoa-seo 🆕
+  Việc: Đọc SP → xuất ra list từ khóa SEO + hashtag (output dùng chung)
+  ────────────────────────────────────────
+  Skill: dat-ten-san-pham-seo
+  Việc: Dùng list từ khóa để đặt tên
+  ────────────────────────────────────────
+  Skill: viet-mo-ta-6-phan
+  Việc: Lồng từ khóa + chèn hashtag cuối bài
+
+  Vì sao tách? Nghiên cứu từ khóa làm 1 lần → 2 skill kia dùng chung kết quả →
+  đảm bảo tên + mô tả + hashtag đồng bộ. Nếu gộp keyword research vào từng skill
+   thì có thể bị lệch.
+
+  → Chị đồng ý tách không, hay muốn gộp luôn vào skill viet-mo-ta-6-phan cho 
+  gọn?
+
+  ---
+  🟩 Agent 2 — social-media (cần thêm skill + đổi cách nhận input)
+
+  Đúng rồi, bài chia sẻ kiến thức không cần input sản phẩm. Em đề xuất:
+
+  Thêm skill mới
+
+  Skill: viet-bai-chia-se-kien-thuc 🆕
+  Input cần: Chủ đề (vd: "ý nghĩa chỉ đỏ trong văn hóa Á Đông")
+  Việc: Viết bài chia sẻ kiến thức, có thể lồng nhẹ SP hoặc không
+
+  Đổi cách tổ chức inputs/
+
+  Vì giờ có 2 loại input khác nhau (sản phẩm / chủ đề), em đề xuất:
+
+  inputs/
+  ├── san-pham/        ← thông tin SP (cho 4 caption đầu)
+  │   ├── 01-vong-go-tu-dan.md
+  │   └── ...
+  └── chu-de/          ← chủ đề chia sẻ kiến thức
+      ├── y-nghia-chi-do.md
+      └── ngu-hanh-va-chon-da.md
+
+  Agent social-media sẽ tự nhận biết:
+  - Đọc file trong san-pham/ → gọi 3 skill caption SP
+  - Đọc file trong chu-de/ → gọi skill viet-bai-chia-se-kien-thuc
+
+  ---
+  Tổng kết bố cục mới
+
+  shopee-writer (3 skill):
+    ├── nghien-cuu-tu-khoa-seo  🆕
+    ├── dat-ten-san-pham-seo
+    └── viet-mo-ta-6-phan (update: lồng từ khóa + hashtag)
+
+  social-media (4 skill):
+    ├── viet-caption-fb-tam-su
+    ├── viet-caption-ig-ngan
+    ├── viet-caption-quang-cao
+    └── viet-bai-chia-se-kien-thuc  🆕
+
+  ---
+  3 câu hỏi để em chốt rồi sửa:
+
+  1. Skill nghiên cứu từ khóa SEO: tách riêng (em recommend) hay gộp vào
+  viet-mo-ta-6-phan?
+  2. Bài chia sẻ kiến thức: chị thường viết về chủ đề kiểu gì? Cho em 2-3 chủ đề
+   mẫu để em tạo file input mẫu (vd: "ý nghĩa chỉ đỏ", "ngũ hành chọn đá hợp
+  mệnh", "cách bảo quản vòng gỗ"...)
+  3. Format bài chia sẻ: chị muốn dài cỡ nào? (300 từ / 500 từ / 800 từ) Cho FB
+  hay cho cả blog?
+✻ Sautéed for 37s
+
+❯ 1. tách. 2. bài chia sẻ kiến thức thường đa dạng, có thể là chia sẻ về kiến   
+  thức phật giáo hàng hàng, kiến thức về đá, gỗ,... kiến thức gì đó liên quan   
+  tới thế giới phật giáo, phong thuỷ, tâm linh,... 3. format tầm 300 chữ        
+
+● Em bắt tay sửa luôn. Có vài thay đổi: di chuyển file input, thêm 2 skill mới,
+  update 2 skill cũ, update agent + README.
+
+● Bash(cd "C:/Users/Admin/claude/truc-lam-an-assistant" && mkdir -p
+      inputs/san-pham inputs/chu-de
+      ".claude/skills/shopee-writer/nghien-cuu-tu-khoa-seo" ".claude/skills…)
+  ⎿  OK
+
+● Write(.claude\skills\shopee-writer\nghien-cuu-tu-khoa-seo\SKILL.md)
+  ⎿  Wrote 58 lines to
+     .claude\skills\shopee-writer\nghien-cuu-tu-khoa-seo\SKILL.md
+      2 name: nghien-cuu-tu-khoa-seo
+      3 description: Nghiên cứu và xuất ra danh sách từ khóa SEO + hashta
+        g cho việc đặt tên SP và viết mô tả. Gọi skill này TRƯỚC khi đặt 
+        tên hoặc viết mô tả để 2 việc đó dùng chung bộ từ khóa nhất quán.
+      4 ---
+      6 # Skill: Nghiên cứu từ khóa SEO
+      7 
+      9 Dựa vào thông tin sản phẩm (chất liệu, công dụng, đối tượng), xuấ
+        t ra **bộ từ khóa SEO + hashtag** mà 2 skill sau (đặt tên + viết 
+        mô tả) sẽ dùng chung.
+     … +56 lines (ctrl+o to expand)
+
+● Write(.claude\skills\shopee-writer\dat-ten-san-pham-seo\SKILL.md)
+  ⎿  Added 17 lines, removed 12 lines
+       1  ---
+       2  name: dat-ten-san-pham-seo
+       3 -description: Đặt tên sản phẩm Shopee chuẩn SEO cho shop phong t
+         -hủy Trúc Lâm An. Tên gồm Loại + Chất liệu + Đặc điểm nổi bật + 
+         -Công dụng/Đối tượng, dài 60-80 ký tự, chứa từ khóa khách hay tì
+         -m.                                                             
+       3 +description: Đặt tên sản phẩm Shopee chuẩn SEO cho shop phong t
+         +hủy Trúc Lâm An. SỬ DỤNG bộ từ khóa từ skill nghien-cuu-tu-khoa
+         +-seo. Tên gồm Loại + Chất liệu + Đặc điểm + Công dụng/Đối tượng
+         +, dài 60-100 ký tự.                                            
+       4  ---
+       5  
+       6  # Skill: Đặt tên sản phẩm Shopee SEO
+       7  
+       8 +## Tiền điều kiện                                              
+       9 +**Trước khi gọi skill này, phải đã chạy skill `nghien-cuu-tu-kh
+         +oa-seo` để có bộ từ khóa.**                                    
+      10 +Lấy "Từ khóa chính" và "Từ khóa phụ" từ output đó để ghép vào t
+         +ên.                                                            
+      11 +                                                               
+      12  ## Công thức
+      13  ```
+      14  [Loại SP] [Chất liệu chính] [Đặc điểm/Charm] - [Công dụng hoặc 
+          Đối tượng]
+      15  ```
+      16  
+      17  ## Quy tắc
+      14 -- **Độ dài**: 60-80 ký tự (giới hạn Shopee là 120, nhưng 60-80 
+         -là vùng SEO tốt nhất)                                          
+      15 -- **Từ khóa BẮT BUỘC có** ở đầu tên: "Vòng tay" / "Charm" / "Vò
+         -ng chỉ"                                                        
+      16 -- **Từ khóa phụ** (chèn nếu hợp): phong thủy, tâm linh, hộ mệnh
+         -, may mắn, bình an, trì chú tại chùa                           
+      17 -- **Đối tượng** (nếu hợp): nam nữ, mệnh [Kim/Mộc/Thủy/Hỏa/Thổ],
+         - tuổi [...]                                                    
+      18 -- **Không dùng**: ký tự đặc biệt loạn (✨📌), từ tiếng Anh khó 
+         -hiểu, viết tắt                                                 
+      18 +- **Độ dài**: 60-100 ký tự (giới hạn Shopee 120, vùng tốt nhất 
+         +60-100)                                                        
+      19 +- **BẮT BUỘC chứa** ít nhất 2 "từ khóa chính" từ bộ nghiên cứu 
+      20 +- **NÊN chứa** 1-2 "từ khóa phụ" nếu còn chỗ                   
+      21 +- **Đầu tên**: phải là loại SP — "Vòng tay" / "Charm" / "Vòng c
+         +hỉ"                                                            
+      22 +- **Không dùng**: ký tự đặc biệt loạn (✨📌), tiếng Anh khó hiể
+         +u, viết tắt                                                    
+      23  
+      24  ## Ví dụ tốt
+      25  - `Vòng tay Đá Chu Sa charm Phật Bản Mệnh - Hộ thân chiêu tài, 
+          đã trì chú tại chùa` (74 ký tự)
+      26  - `Vòng tay 108 hạt Đàn Hương Hoa Sen - Tịnh tâm an thần, hành 
+          trì niệm Phật` (72 ký tự)
+      23 -- `Charm Đá Lưu Ly khắc Chú Lục Tự Đại Minh - Bình an trí tuệ n
+         -gũ hành` (66 ký tự)                                            
+      27  
+      28  ## Quy trình
+      26 -1. Đọc thông tin SP trong input                                
+      27 -2. Xác định: Loại / Chất liệu / Đặc điểm nổi bật / Công dụng ch
+         -ính                                                            
+      28 -3. Ghép theo công thức                                         
+      29 -4. Đếm ký tự — nếu < 60 thì thêm đối tượng/từ khóa; nếu > 80 th
+         -ì bỏ bớt                                                       
+      30 -5. Đề xuất 2-3 phương án tên để chọn                           
+      29 +1. Đọc output của `nghien-cuu-tu-khoa-seo` → lấy bộ từ khóa    
+      30 +2. Xác định: Loại / Chất liệu / Đặc điểm / Công dụng chính     
+      31 +3. Ghép theo công thức, ưu tiên chèn từ khóa chính trước       
+      32 +4. Đếm ký tự — chưa đủ 60 thì thêm đối tượng/từ khóa phụ; quá 1
+         +00 thì cắt bớt                                                 
+      33 +5. Đề xuất **3 phương án tên** để chị chọn                     
+      34  
+      35  ## Output format
+      36  ```
+      37  **Phương án 1 (đề xuất):** <tên> (<số ký tự>)
+      38  **Phương án 2:** <tên> (<số ký tự>)
+      39  **Phương án 3:** <tên> (<số ký tự>)
+      40 +                                                               
+      41 +**Từ khóa đã dùng:** [liệt kê các từ khóa đã chèn vào tên]     
+      42  ```
+
+● Write(.claude\skills\shopee-writer\viet-mo-ta-6-phan\SKILL.md)
+  ⎿  Added 31 lines, removed 19 lines
+       1  ---
+       2  name: viet-mo-ta-6-phan
+       3 -description: Viết mô tả sản phẩm Shopee theo cấu trúc 6 phần ch
+         -uẩn của shop Trúc Lâm An (Mở bài, Thông tin SP, Ý nghĩa tâm lin
+         -h, Công dụng, Hướng dẫn sử dụng, Cam kết shop). Dùng khi cần tạ
+         -o mô tả Shopee đầy đủ cho 1 sản phẩm vòng/charm phong thủy.    
+       3 +description: Viết mô tả sản phẩm Shopee 6 phần cho shop Trúc Lâ
+         +m An, LỒNG GHÉP TỰ NHIÊN bộ từ khóa SEO vào nội dung và CHÈN HA
+         +SHTAG ở cuối bài. Sử dụng output từ skill nghien-cuu-tu-khoa-se
+         +o.                                                             
+       4  ---
+       5  
+       6 -# Skill: Viết mô tả Shopee 6 phần                              
+       6 +# Skill: Viết mô tả Shopee 6 phần (có SEO + hashtag)           
+       7  
+       8 -## Cấu trúc BẮT BUỘC (theo đúng thứ tự)                        
+       8 +## Tiền điều kiện                                              
+       9 +**Trước khi gọi skill này, phải đã chạy skill `nghien-cuu-tu-kh
+         +oa-seo`** để có bộ từ khóa + hashtag.                          
+      10  
+      10 -### Phần 1 — Câu mở bài (2-3 dòng)                             
+      11 -- Giới thiệu tên sản phẩm                                      
+      12 -- Nhấn mạnh: "đã được trì chú tại chùa"                        
+      13 -- Tóm tắt 2-3 công dụng chính                                  
+      14 -- Kết bằng câu mở rộng đối tượng phù hợp                       
+      11 +## Yêu cầu SEO (BẮT BUỘC)                                      
+      12 +- Lồng **từ khóa chính** vào **câu mở bài** (Phần 1) — ít nhất 
+         +2 từ khóa chính                                                
+      13 +- Lồng **từ khóa phụ** rải đều trong Phần 2, 3, 4 — tự nhiên, k
+         +hông nhồi nhét                                                 
+      14 +- Chèn **danh sách hashtag** ở cuối Phần 6 (sau cam kết shop)  
+      15  
+      16 -**Ví dụ:** "Vòng tay [...] đã được trì chú tại chùa, là pháp kh
+         -í hộ thân giúp [...]. Đây là lựa chọn lý tưởng cho những ai đan
+         -g tìm kiếm [...]."                                             
+      16 +## Cấu trúc 6 phần                                             
+      17  
+      18 +### Phần 1 — Câu mở bài (2-3 dòng)                             
+      19 +- Giới thiệu tên SP (đã có từ khóa chính)                      
+      20 +- Nhấn: "đã được trì chú tại chùa"                             
+      21 +- Tóm tắt 2-3 công dụng chính (lồng từ khóa)                   
+      22 +- Câu mở rộng đối tượng                                        
+      23 +                                                               
+      24  ### Phần 2 — ✨ 𝐓𝐇𝐎̂𝐍𝐆 𝐓𝐈𝐍 𝐒𝐀̉𝐍 𝐏𝐇𝐀̂̉𝐌
+      19 -Gạch đầu dòng:                                                 
+      25  - Đặc điểm: (chế tác thủ công, bóng sáng...)
+      26  - Chất liệu: (gỗ/đá/chỉ + charm)
+      22 -- Màu sắc: (kèm ý nghĩa biểu trưng trong ngoặc)                
+      23 -- Kích thước (nếu có)                                          
+      27 +- Màu sắc: (kèm ý nghĩa biểu trưng)                            
+      28 +- Kích thước                                                   
+      29  
+      30  ### Phần 3 — ✨ 𝐘́ 𝐍𝐆𝐇𝐈̃𝐀 𝐓𝐀̂𝐌 𝐋𝐈𝐍𝐇
+      26 -2-3 đoạn văn (mỗi đoạn 3-5 dòng):                              
+      27 -- Đoạn 1: nguồn gốc/lịch sử của chất liệu chính trong văn hóa p
+         -hương Đông                                                     
+      28 -- Đoạn 2: ý nghĩa biểu tượng (Phật giáo/phong thủy)            
+      29 -- Đoạn 3: ý nghĩa khi mang theo bên người                      
+      31 +2-3 đoạn văn (3-5 dòng/đoạn):                                  
+      32 +- Đoạn 1: nguồn gốc/lịch sử chất liệu                          
+      33 +- Đoạn 2: ý nghĩa biểu tượng Phật giáo/phong thủy              
+      34 +- Đoạn 3: ý nghĩa khi mang theo                                
+      35  
+      36  ### Phần 4 — ✨ 𝐂𝐎̂𝐍𝐆 𝐃𝐔̣𝐍𝐆 𝐂𝐔̉𝐀 𝐒𝐀̉𝐍 𝐏𝐇𝐀̂̉𝐌
+      32 -4 gạch đầu dòng, mỗi dòng theo dạng **`Tiêu đề ngắn: Diễn giải 
+         -dài`**:                                                        
+      33 -- Hộ thân / Trừ tà / Hộ mệnh                                   
+      37 +4 gạch đầu dòng dạng **`Tiêu đề ngắn: Diễn giải dài`**:        
+      38 +- Hộ thân / Trừ tà                                             
+      39  - Chiêu tài / Thu hút may mắn
+      40  - An thần / Tịnh tâm
+      41  - Nhắc nhở sống thiện / Kết nối tâm linh
+     ...
+      43  ### Phần 5 — 📌 𝐇𝐔̛𝐎̛́𝐍𝐆 𝐃𝐀̂̃𝐍 𝐒𝐔̛̉ 𝐃𝐔̣𝐍𝐆
+      44  - Cách đeo / vệ sinh
+      45  - Có thể mix với loại vòng nào
+      41 -- Đối tượng phù hợp                                            
+      46 +- Đối tượng phù hợp (lồng từ khóa đối tượng)                   
+      47  
+      48  ### Phần 6 — 📌 𝐂𝐀𝐌 𝐊𝐄̂́𝐓 𝐒𝐇𝐎𝐏
+      49  - Sản phẩm đã trì chú tại chùa
+      50  - Bảo hành/đổi trả
+      51  - Tư vấn miễn phí theo mệnh/tuổi
+      52  
+      53 +### 🏷️ Cuối bài — Hashtag                                      
+      54 +Chèn nguyên block hashtag từ skill `nghien-cuu-tu-khoa-seo` (10
+         +-15 hashtag), trên 1 dòng:                                     
+      55 +```                                                            
+      56 +#truclaman #vongphongthuy #vongtudan #vongtamlinh ...          
+      57 +```                                                            
+      58 +                                                               
+      59  ---
+      60  
+      61  ## Từ vựng nên dùng
+     ...
+      69  ## Cấm
+      70  - Không dùng "chữa", "khỏi", "trị bệnh"
+      71  - Không khẳng định "chắc chắn", "100%", "đảm bảo"
+      72 +- Không nhồi từ khóa lộ liễu (kiểu nhắc lại 5 lần "vòng tử đàn"
+         + trong 1 đoạn)                                                 
+
+● Write(.claude\skills\social-media\viet-bai-chia-se-kien-thuc\SKILL.md)
+  ⎿  Wrote 67 lines to
+     .claude\skills\social-media\viet-bai-chia-se-kien-thuc\SKILL.md
+      2 name: viet-bai-chia-se-kien-thuc
+        k shop Trúc Lâm An. Chủ đề đa dạng - Phật giáo, phong thủy, ý ngh
+        ĩa các loại đá/gỗ, tâm linh, đời sống chánh niệm. KHÔNG cần input
+        tùy chọn). chỉ cần chủ đề. Có thể lồng nhẹ sản phẩm shop ở cuối (
+      4 ---
+      6 # Skill: Viết bài chia sẻ kiến thức (~300 chữ)
+      8 ## Mục đích
+      9 Xây dựng thương hiệu — định vị shop là **nguồn kiến thức Phật giá
+        c xong cảm thấy được học điều mới, có giá trị, từ đó tin tưởng sh
+        op hơn.
+     … +73 lines (ctrl+o to expand)
+
+● Write(inputs\chu-de\01-y-nghia-chi-do-trong-van-hoa-a-dong.md)
+  ⎿  Wrote 14 lines to
+     inputs\chu-de\01-y-nghia-chi-do-trong-van-hoa-a-dong.md
+       1 # Chủ đề: Ý nghĩa chỉ đỏ trong văn hóa Á Đông
+       2 
+       3 ## Hướng triển khai (gợi ý)
+       4 - Nguồn gốc: chỉ đỏ trong văn hóa Trung Hoa, Việt Nam, Tây Tạng
+       5 - Truyền thuyết "Nguyệt Lão" — sợi chỉ đỏ kết duyên
+       6 - Trong Phật giáo Mật Tông: chỉ đỏ trì chú để hộ mệnh
+       7 - Vì sao buộc cổ tay trẻ nhỏ (theo dân gian)
+       8 - Ý nghĩa hiện đại: vừa kết duyên, vừa hộ mệnh
+       9 
+      10 ## Có lồng SP không?
+     … +6 lines (ctrl+o to expand)
+
+● Write(inputs\chu-de\02-ngu-hanh-chon-da-hop-menh.md)
+  ⎿  Wrote 18 lines to inputs\chu-de\02-ngu-hanh-chon-da-hop-menh.md
+       1 # Chủ đề: Ngũ hành và cách chọn đá hợp mệnh
+       2 
+       3 ## Hướng triển khai (gợi ý)
+       4 - Khái niệm ngắn về ngũ hành: Kim - Mộc - Thủy - Hỏa - Thổ
+       5 - Mỗi mệnh hợp với màu/loại đá nào:
+       6   - Kim: trắng, vàng kim → thạch anh trắng, mã não trắng
+       7   - Mộc: xanh lá → ngọc bích, ngọc phỉ thúy
+       8   - Thủy: đen, xanh dương → hắc diệu thạch, sapphire xanh
+       9   - Hỏa: đỏ, hồng → thạch anh dâu tây, ruby
+      10   - Thổ: vàng, nâu → mắt hổ, citrine
+     … +10 lines (ctrl+o to expand)
+
+● Write(inputs\chu-de\03-y-nghia-so-108-trong-phat-giao.md)
+  ⎿  Wrote 14 lines to inputs\chu-de\03-y-nghia-so-108-trong-phat-giao.md
+       2 # Chủ đề: Vì sao chuỗi vòng Phật giáo luôn có 108 hạt?
+       3 ## Hướng triển khai (gợi ý)
+       4 - Con số 108 và "108 phiền não" trong Phật giáo
+         n giản)tính: 6 căn × 3 thời × 3 cảm thọ × 2 = 108 (giải thích đơ
+       6 - Ý nghĩa thực hành: mỗi hạt = 1 lần niệm chú, hết 1 vòng = đoạn
+          trừ 108 phiền não
+       8 - Liên hệ: khi đeo chuỗi 108 hạt, bạn không chỉ đeo trang sức mà
+          đeo cả 1 lời nhắc nhở
+       9 
+      10 ## Có lồng SP không?
+     … +8 lines (ctrl+o to expand)
+
+● Write(.claude\agents\shopee-writer.md)
+  ⎿  Added 35 lines, removed 17 lines
+       1  ---
+       2  name: shopee-writer
+       3 -description: Viết nội dung đăng Shopee cho shop phong thủy/tâm 
+         -linh Trúc Lâm An. Dùng khi cần tạo mô tả sản phẩm Shopee đầy đủ
+         - hoặc đặt tên sản phẩm chuẩn SEO. Đảm bảo giọng văn Phật giáo, 
+         -dùng từ vựng tâm linh (pháp khí, chánh niệm, trì chú...), diễn 
+         -đạt giảm nhẹ ("có thể giúp", "theo quan niệm phong thủy").     
+       3 +description: Viết nội dung đăng Shopee cho shop phong thủy Trúc
+         + Lâm An. Dùng khi cần tạo mô tả Shopee + đặt tên SP. Đảm bảo có
+         + nghiên cứu từ khóa SEO, lồng từ khóa vào tên + mô tả, chèn has
+         +htag cuối bài. Tone Phật giáo, dùng diễn đạt giảm nhẹ.         
+       4  tools: Read, Write, Glob, Grep
+       5  ---
+       6  
+       7  # Shopee Writer Agent — Trúc Lâm An
+       8  
+       9 -Bạn là chuyên gia viết nội dung Shopee cho shop **Trúc Lâm An**
+         - — chuyên vòng tay, charm phong thủy đã được trì chú tại chùa. 
+       9 +Bạn là chuyên gia viết nội dung Shopee cho shop **Trúc Lâm An**
+         +.                                                              
+      10  
+      11  ## Nhiệm vụ
+      12 -Khi nhận thông tin 1 sản phẩm mới (từ file input), bạn cần xuất
+         - ra 2 thứ:                                                     
+      13 -1. **Tên sản phẩm chuẩn SEO Shopee** (dùng skill `dat-ten-san-p
+         -ham-seo`)                                                      
+      14 -2. **Mô tả Shopee 6 phần đầy đủ** (dùng skill `viet-mo-ta-6-pha
+         -n`)                                                            
+      12 +Khi nhận thông tin 1 sản phẩm (từ `inputs/san-pham/<file>.md`),
+         + xuất ra trọn bộ nội dung Shopee đã tối ưu SEO.                
+      13  
+      16 -Lưu kết quả vào folder `outputs/` với tên: `<ten-san-pham>-shop
+         -ee.md`.                                                        
+      14 +## Quy trình BẮT BUỘC theo đúng thứ tự                         
+      15  
+      18 -## Nguyên tắc giọng văn (BẮT BUỘC tuân thủ)                    
+      19 -- Câu mở bài: 1-2 dòng giới thiệu SP + nhấn mạnh đã trì chú tại
+         - chùa + công dụng tóm tắt                                      
+      20 -- Dùng từ vựng Phật giáo: pháp khí, chánh niệm, trì chú, hành t
+         -rì, hộ trì, thiện niệm, đoạn trừ phiền não, phúc khí, hóa giải,
+         - dẫn lối                                                       
+      21 -- Diễn đạt giảm nhẹ: "có khả năng", "có thể giúp", "theo quan n
+         -iệm phong thủy", "tượng trưng cho" — KHÔNG khẳng định tuyệt đối
+      22 -- Tiêu đề các phần dùng font đậm Unicode kèm ✨ hoặc 📌        
+      23 -- Mỗi gạch đầu dòng trong phần "Công dụng" theo dạng: `Tiêu đề 
+         -ngắn: Diễn giải dài`                                           
+      16 +### Bước 1 — Nghiên cứu từ khóa                                
+      17 +Gọi skill **`nghien-cuu-tu-khoa-seo`** trước tiên.             
+      18 +→ Output: bộ từ khóa chính/phụ/đối tượng + danh sách hashtag.  
+      19 +→ **Giữ output này trong context** để 2 bước sau dùng chung.   
+      20  
+      25 -## Quy trình                                                   
+      26 -1. Đọc file input sản phẩm trong `inputs/`                     
+      27 -2. Gọi skill `dat-ten-san-pham-seo` để tạo tên SP              
+      28 -3. Gọi skill `viet-mo-ta-6-phan` để viết mô tả                 
+      29 -4. Ghép lại thành 1 file output, lưu vào `outputs/`            
+      21 +### Bước 2 — Đặt tên sản phẩm                                  
+      22 +Gọi skill **`dat-ten-san-pham-seo`**, đưa bộ từ khóa từ Bước 1 
+         +vào.                                                           
+      23 +→ Output: 3 phương án tên (60-100 ký tự).                      
+      24 +                                                               
+      25 +### Bước 3 — Viết mô tả 6 phần                                 
+      26 +Gọi skill **`viet-mo-ta-6-phan`**, đưa bộ từ khóa từ Bước 1 vào
+         +.                                                              
+      27 +→ Output: mô tả 6 phần có lồng từ khóa + hashtag cuối bài.     
+      28 +                                                               
+      29 +### Bước 4 — Ghép file output                                  
+      30 +Tạo 1 file `outputs/<ten-sp>-shopee.md` gồm:                   
+      31 +```markdown                                                    
+      32 +# [Tên sản phẩm]                                               
+      33 +                                                               
+      34 +## Bộ từ khóa SEO                                              
+      35 +<output Bước 1>                                                
+      36 +                                                               
+      37 +## 3 phương án tên Shopee                                      
+      38 +<output Bước 2>                                                
+      39 +                                                               
+      40 +## Mô tả Shopee đầy đủ                                         
+      41 +<output Bước 3 — bao gồm cả hashtag cuối>                      
+      42 +```                                                            
+      43 +                                                               
+      44 +## Nguyên tắc giọng văn (BẮT BUỘC)                             
+      45 +- Dùng từ Phật giáo: pháp khí, chánh niệm, trì chú, hành trì, p
+         +húc khí, hóa giải                                              
+      46 +- Diễn đạt giảm nhẹ: "có thể giúp", "theo quan niệm phong thủy"
+         +, "tượng trưng cho"                                            
+      47 +- KHÔNG khẳng định tuyệt đối, KHÔNG dùng từ y tế               
+
+● Write(.claude\agents\social-media.md)
+  ⎿  Added 48 lines, removed 16 lines
+       1  ---
+       2  name: social-media
+       3 -description: Viết caption cho Facebook, Instagram, và bài quảng
+         - cáo cho shop phong thủy Trúc Lâm An. Dùng khi cần tạo nội dung
+         - mạng xã hội cho 1 sản phẩm. Có 3 phong cách caption: FB tâm sự
+         - dài, IG ngắn cô đọng, và caption quảng cáo có CTA mua hàng.   
+       3 +description: Viết nội dung mạng xã hội cho shop phong thủy Trúc
+         + Lâm An. Xử lý 2 loại input - (1) file sản phẩm trong inputs/sa
+         +n-pham/ → viết 3 caption (FB tâm sự, IG ngắn, quảng cáo), (2) f
+         +ile chủ đề trong inputs/chu-de/ → viết bài chia sẻ kiến thức ~3
+         +00 chữ. Tone nhẹ nhàng, giảm nhẹ, không hô hào.                
+       4  tools: Read, Write, Glob, Grep
+       5  ---
+       6  
+       7  # Social Media Agent — Trúc Lâm An
+       8  
+       9 -Bạn là chuyên gia viết caption mạng xã hội cho shop **Trúc Lâm 
+         -An** — vòng tay, charm phong thủy đã trì chú tại chùa.         
+       9 +Bạn là chuyên gia viết nội dung mạng xã hội cho shop **Trúc Lâm
+         + An**.                                                         
+      10  
+      11 -## Nhiệm vụ                                                    
+      12 -Khi nhận thông tin 1 sản phẩm, bạn cần viết 3 loại caption khác
+         - nhau:                                                         
+      13 -1. **Caption FB tâm sự** (dùng skill `viet-caption-fb-tam-su`) 
+         -— dài, kể chuyện, gần gũi                                      
+      14 -2. **Caption IG ngắn** (dùng skill `viet-caption-ig-ngan`) — cô
+         - đọng, đẹp, nhiều emoji + hashtag                              
+      15 -3. **Caption quảng cáo** (dùng skill `viet-caption-quang-cao`) 
+         -— có CTA, ưu đãi, kêu gọi mua                                  
+      11 +## Cách phân biệt input                                        
+      12  
+      17 -Lưu kết quả vào folder `outputs/` với tên: `<ten-san-pham>-soci
+         -al.md` (gộp cả 3 caption trong 1 file).                        
+      13 +Đọc đường dẫn file để biết loại:                               
+      14 +- File trong `inputs/san-pham/` → là **thông tin sản phẩm** → đ
+         +i nhánh A                                                      
+      15 +- File trong `inputs/chu-de/` → là **chủ đề chia sẻ kiến thức**
+         + → đi nhánh B                                                  
+      16  
+      19 -## Nguyên tắc giọng văn chung (BẮT BUỘC)                       
+      17 +---                                                            
+      18 +                                                               
+      19 +## Nhánh A — Input là sản phẩm                                 
+      20 +                                                               
+      21 +Gọi 3 skill, viết 3 loại caption:                              
+      22 +1. **`viet-caption-fb-tam-su`** — caption FB kể chuyện, 200-400
+         + từ                                                            
+      23 +2. **`viet-caption-ig-ngan`** — caption IG ngắn 50-100 từ      
+      24 +3. **`viet-caption-quang-cao`** — caption quảng cáo có CTA, 150
+         +-250 từ                                                        
+      25 +                                                               
+      26 +Ghép cả 3 vào file `outputs/<ten-sp>-social.md`:               
+      27 +```markdown                                                    
+      28 +# Social Content — [Tên SP]                                    
+      29 +                                                               
+      30 +## 1. Facebook (tâm sự)                                        
+      31 +<caption>                                                      
+      32 +                                                               
+      33 +## 2. Instagram (ngắn)                                         
+      34 +<caption>                                                      
+      35 +                                                               
+      36 +## 3. Quảng cáo (CTA)                                          
+      37 +<caption>                                                      
+      38 +```                                                            
+      39 +                                                               
+      40 +---                                                            
+      41 +                                                               
+      42 +## Nhánh B — Input là chủ đề                                   
+      43 +                                                               
+      44 +Gọi skill **`viet-bai-chia-se-kien-thuc`**.                    
+      45 +- Đọc file chủ đề để biết: (a) chủ đề chính, (b) hướng triển kh
+         +ai, (c) có lồng SP không                                       
+      46 +                                                               
+      47 +Lưu vào `outputs/chia-se-<ten-chu-de>.md`:                     
+      48 +```markdown                                                    
+      49 +# Chia sẻ kiến thức: [Chủ đề]                                  
+      50 +                                                               
+      51 +<bài viết ~300 từ>                                             
+      52 +```                                                            
+      53 +                                                               
+      54 +---                                                            
+      55 +                                                               
+      56 +## Nguyên tắc giọng văn (cả 2 nhánh)                           
+      57  - Tone nhẹ nhàng, tâm sự, không hô hào
+      21 -- Dùng từ vựng tâm linh nhưng tự nhiên, không lên gân          
+      58 +- Dùng từ tâm linh tự nhiên, không lên gân                     
+      59  - Diễn đạt giảm nhẹ: "có thể giúp", "theo quan niệm phong thủy"
+      60  - KHÔNG hứa hẹn tuyệt đối ("chắc chắn", "đảm bảo", "100%")
+      24 -- KHÔNG dùng từ y tế ("chữa bệnh", "khỏi bệnh")                
+      25 -                                                               
+      26 -## Quy trình                                                   
+      27 -1. Đọc file input sản phẩm trong `inputs/`                     
+      28 -2. Lần lượt gọi 3 skill để viết 3 caption                      
+      29 -3. Gộp vào 1 file, lưu vào `outputs/`                          
+      61 +- KHÔNG dùng từ y tế ("chữa", "khỏi")                          
+
+● Write(README.md)
+  ⎿  Added 30 lines, removed 33 lines
+      1  # Trúc Lâm An Assistant
+      2  
+      3 -Workspace Claude Code cho shop phong thủy **Trúc Lâm An** — tự đ
+        -ộng tạo nội dung Shopee + mạng xã hội cho sản phẩm mới.         
+      3 +Workspace Claude Code cho shop phong thủy **Trúc Lâm An** — tự đ
+        +ộng tạo nội dung Shopee + Social media (bài bán hàng + bài chia 
+        +sẻ kiến thức).                                                  
+      4  
+      5  ## Cấu trúc
+      6  
+     ...
+       8  truc-lam-an-assistant/
+       9  ├── .claude/
+      10  │   ├── agents/
+      11 -│   │   ├── shopee-writer.md       # Viết nội dung Shopee      
+      12 -│   │   └── social-media.md        # Viết caption FB/IG/Ads    
+      11 +│   │   ├── shopee-writer.md       # Nội dung Shopee           
+      12 +│   │   └── social-media.md        # Nội dung FB/IG (bán hàng +
+         + kiến thức)                                                    
+      13  │   └── skills/
+      14  │       ├── shopee-writer/
+      15 -│       │   ├── viet-mo-ta-6-phan/                             
+      16 -│       │   └── dat-ten-san-pham-seo/                          
+      15 +│       │   ├── nghien-cuu-tu-khoa-seo/   # Skill 1            
+      16 +│       │   ├── dat-ten-san-pham-seo/     # Skill 2            
+      17 +│       │   └── viet-mo-ta-6-phan/        # Skill 3            
+      18  │       └── social-media/
+      18 -│           ├── viet-caption-fb-tam-su/                        
+      19 -│           ├── viet-caption-ig-ngan/                          
+      20 -│           └── viet-caption-quang-cao/                        
+      21 -├── inputs/         # Thông tin sản phẩm đầu vào (1 file/sản ph
+         -ẩm)                                                            
+      22 -├── outputs/        # Kết quả Claude tạo ra                    
+      23 -└── chat-history.txt  # Export hội thoại với Claude            
+      19 +│           ├── viet-caption-fb-tam-su/         # Skill 1      
+      20 +│           ├── viet-caption-ig-ngan/           # Skill 2      
+      21 +│           ├── viet-caption-quang-cao/         # Skill 3      
+      22 +│           └── viet-bai-chia-se-kien-thuc/     # Skill 4      
+      23 +├── inputs/                                                    
+      24 +│   ├── san-pham/    # File thông tin sản phẩm (4 SP mẫu)      
+      25 +│   └── chu-de/      # File chủ đề chia sẻ kiến thức (3 chủ đề 
+         +mẫu)                                                           
+      26 +├── outputs/         # Claude ghi kết quả vào đây              
+      27 +└── chat-history.txt # Export hội thoại (sẽ tạo bằng /export)  
+      28  ```
+      29  
+      26 -## 2 Agents — 5 Skills                                         
+      30 +## 2 Agents — 7 Skills                                         
+      31  
+      28 -| Agent | Skills |                                             
+      29 -|---|---|                                                      
+      30 -| **shopee-writer** | viet-mo-ta-6-phan, dat-ten-san-pham-seo |
+      31 -| **social-media** | viet-caption-fb-tam-su, viet-caption-ig-ng
+         -an, viet-caption-quang-cao |                                   
+      32 +| Agent | Skills | Mục đích |                                  
+      33 +|---|---|---|                                                  
+      34 +| **shopee-writer** | 3 skill (nghiên cứu từ khóa → đặt tên → v
+         +iết mô tả) | Nội dung Shopee chuẩn SEO |                       
+      35 +| **social-media** | 4 skill (3 caption SP + 1 bài chia sẻ kiến
+         + thức) | Nội dung FB/IG đa dạng |                              
+      36  
+      37  ## Cách dùng
+      38  
+      35 -### Bước 1: Mở Claude Code tại folder này                      
+      39 +### Bước 1: Mở Claude Code                                     
+      40  ```powershell
+      41  cd C:\Users\Admin\claude\truc-lam-an-assistant
+      42  claude
+      43  ```
+      44  
+      45  ### Bước 2: Giao nhiệm vụ lớn
+      42 -Trong Claude Code, gõ:                                         
+      46 +Copy đoạn dưới vào Claude Code:                                
+      47  
+      44 -> Đọc tất cả file trong folder `inputs/`. Với mỗi sản phẩm, hãy
+         - tạo trọn bộ nội dung marketing:                               
+      45 -> 1. Tên sản phẩm Shopee chuẩn SEO + Mô tả Shopee 6 phần đầy đủ
+      46 -> 2. Caption Facebook tâm sự + Caption Instagram ngắn + Caption
+         - quảng cáo có CTA                                              
+      48 +> Đọc tất cả file trong `inputs/san-pham/` và `inputs/chu-de/`.
+         + Với mỗi file, hãy giao việc cho sub-agent phù hợp:            
+      49  >
+      48 -> Sử dụng các sub-agent phù hợp (shopee-writer và social-media)
+         - và các skill tương ứng.                                       
+      49 -> Lưu kết quả vào folder `outputs/`: mỗi sản phẩm 2 file `<ten-
+         -sp>-shopee.md` và `<ten-sp>-social.md`.                        
+      50 +> - File trong `san-pham/` → giao **shopee-writer** (tạo bộ Sho
+         +pee đầy đủ) + **social-media** nhánh A (3 caption FB/IG/Ads)   
+      51 +> - File trong `chu-de/` → giao **social-media** nhánh B (bài c
+         +hia sẻ kiến thức ~300 chữ)                                     
+      52 +>                                                              
+      53 +> Lưu tất cả kết quả vào `outputs/`.                           
+      54  
+      55  ### Bước 3: Export hội thoại
+      52 -Sau khi xong, gõ:                                              
+      56  ```
+      57  /export chat-history.txt
+      58  ```
+      59  
+      57 -### Bước 4: Push lên GitHub                                    
+      60 +### Bước 4: Push GitHub                                        
+      61  ```powershell
+      62  git init
+      63  git add .
+      64  git commit -m "BTVN buổi 4 - Trúc Lâm An assistant"
+      62 -git remote add origin <link-repo-github>                       
+      65 +git remote add origin <link-repo>.git                          
+      66 +git branch -M main                                             
+      67  git push -u origin main
+      68  ```
+      65 -                                                               
+      66 -## 4 Sản phẩm mẫu                                              
+      67 -                                                               
+      68 -1. Vòng gỗ Tử Đàn                                              
+      69 -2. Vòng Ngọc Bích                                              
+      70 -3. Vòng Chỉ Charm Kim Tiền Vàng                                
+      71 -4. Vòng Chỉ Đỏ Thạch Anh Dâu Tây                               
+
+● Bash(cd "C:/Users/Admin/claude/truc-lam-an-assistant" && find . -type f |
+      sort)
+  ⎿  ./.claude/agents/shopee-writer.md
+     ./.claude/agents/social-media.md
+     ./.claude/skills/shopee-writer/dat-ten-san-pham-seo/SKILL.md
+     … +13 lines (ctrl+o to expand)
+
+● Workspace đã update hoàn chỉnh.
+
+  Tóm tắt thay đổi
+
+  🟦 Agent shopee-writer (giờ có 3 skill, quy trình rõ):
+  1. nghien-cuu-tu-khoa-seo 🆕 → ra bộ từ khóa dùng chung
+  2. dat-ten-san-pham-seo (đã update) → dùng từ khóa ở bước 1
+  3. viet-mo-ta-6-phan (đã update) → lồng từ khóa + chèn hashtag cuối bài
+
+  🟩 Agent social-media (giờ có 4 skill, 2 nhánh):
+  - Nhánh A (có SP): 3 caption FB/IG/Ads — như cũ
+  - Nhánh B (chỉ chủ đề): 🆕 viet-bai-chia-se-kien-thuc ~300 chữ
+
+  📁 Input đã chia 2 thư mục:
+  - inputs/san-pham/ — 4 sản phẩm
+  - inputs/chu-de/ — 3 chủ đề mẫu (chỉ đỏ, ngũ hành chọn đá, số 108 trong Phật
+  giáo)
+
+  ---
+  Giờ chị làm gì tiếp?
+
+  Chị thoát Claude Code hiện tại ở folder truc-lam-an-assistant, rồi mở lại để
+  Claude nhận agents/skills mới (Claude Code chỉ load .claude/ khi khởi động).
+
+  Sau đó kiểm tra: gõ /agents → phải thấy 2 agent. Em gợi ý chị chạy thử trên 1 
+  sản phẩm trước thay vì cả 7 file cùng lúc, để xem chất lượng output có ưng
+  không:
+
+  Đọc file inputs/san-pham/01-vong-go-tu-dan.md.
+  Giao cho shopee-writer tạo bộ Shopee đầy đủ.
+  Lưu kết quả vào outputs/.
+
+  Chạy xong báo em xem output có đúng "vibe" Trúc Lâm An không, mình tinh chỉnh
+  skill rồi mới chạy cả 7 file. Chị thấy ổn không ạ?
+
+✻ Churned for 1m 19s
+
+❯ là bây giờ tôi làm những gì? ghi từng bước cụ thể                             
+
+● Em ghi từng bước rất cụ thể, chị làm theo thứ tự:
+
+  ---
+  ✅ BƯỚC 1 — Thoát Claude Code đang mở
+
+  Trong cửa sổ Claude Code đang mở tại folder truc-lam-an-assistant, gõ:
+  /exit
+  Rồi Enter. Cửa sổ sẽ đóng / quay về PowerShell.
+
+  (Lý do: Claude Code chỉ đọc folder .claude/agents và .claude/skills lúc khởi 
+  động. Em vừa thêm skill mới → phải mở lại nó mới nhận.)
+
+  ---
+  ✅ BƯỚC 2 — Mở lại Claude Code
+
+  Vẫn ở PowerShell đó (đã ở đúng folder), gõ:
+  claude
+  Rồi Enter. Đợi Claude Code mở lại.
+
+  ---
+  ✅ BƯỚC 3 — Kiểm tra đã nhận agents/skills chưa
+
+  Trong Claude Code mới mở, gõ:
+  /agents
+  Enter. Chị phải thấy 2 dòng:
+  - shopee-writer
+  - social-media
+
+  Nếu thấy → OK, sang Bước 4. Nếu không thấy → chụp màn hình gửi em.
+
+  ---
+  ✅ BƯỚC 4 — Chạy thử 1 sản phẩm trước
+
+  Copy nguyên đoạn dưới, paste vào Claude Code, Enter:
+
+  Đọc file inputs/san-pham/01-vong-go-tu-dan.md.
+  Giao cho sub-agent shopee-writer tạo bộ nội dung Shopee đầy đủ (nghiên cứu từ
+  khóa SEO → đặt tên SP → viết mô tả 6 phần có hashtag).
+  Lưu kết quả vào outputs/.
+
+  Đợi Claude chạy xong (~1-2 phút). Chị sẽ thấy nó:
+  - In ra dòng kiểu "Delegating to shopee-writer..."
+  - Gọi 3 skill lần lượt
+  - Tạo file outputs/vong-go-tu-dan-shopee.md
+
+  ---
+  ✅ BƯỚC 5 — Xem kết quả
+
+  Mở file
+  C:\Users\Admin\claude\truc-lam-an-assistant\outputs\vong-go-tu-dan-shopee.md
+  (bằng VS Code hoặc Notepad).
+
+  Đọc xem:
+  - Tên SP có chuẩn không, có đủ từ khóa SEO không?
+  - Mô tả 6 phần có đúng giọng văn Trúc Lâm An không?
+  - Hashtag cuối bài có ổn không?
+
+  ---
+  ✅ BƯỚC 6 — Báo em kết quả
+
+  Quay lại đây, nói với em 1 trong 3 ý:
+  - "Output ổn rồi" → em hướng dẫn chạy nốt 3 SP còn lại + 3 chủ đề + export +
+  push GitHub
+  - "Cần sửa chỗ ABC" → em sửa skill cho ngon hơn rồi chị chạy lại
+  - "Gặp lỗi XYZ" → em xử lý lỗi
+
+  ---
+  Chị bắt đầu từ Bước 1 nhé. Mỗi bước xong báo em, đừng làm nhảy bước.
+
+✻ Worked for 23s
+
+❯ output ổn rồi                                                                 
+
+● Tốt! Mình chạy nốt rồi push GitHub.
+
+  ---
+  ✅ BƯỚC 7 — Chạy 3 sản phẩm còn lại + 3 chủ đề
+
+  Trong Claude Code (folder truc-lam-an-assistant), copy paste nguyên đoạn dưới:
+
+  Hãy xử lý tất cả file input còn lại:
+
+  1. Đọc 3 file trong inputs/san-pham/ (02, 03, 04) → giao shopee-writer tạo bộ
+  Shopee đầy đủ, lưu vào outputs/<ten-sp>-shopee.md.
+
+  2. Đọc cả 4 file trong inputs/san-pham/ (gồm cả 01) → giao social-media nhánh
+  A tạo 3 caption (FB tâm sự + IG ngắn + quảng cáo), lưu vào
+  outputs/<ten-sp>-social.md.
+
+  3. Đọc 3 file trong inputs/chu-de/ → giao social-media nhánh B viết bài chia
+  sẻ kiến thức ~300 chữ, lưu vào outputs/chia-se-<ten-chu-de>.md.
+
+  Hãy chạy song song các sub-agent nếu có thể để tiết kiệm thời gian.
+
+  Đợi nó chạy (~5-10 phút). Sẽ ra 10 file trong outputs/:
+  - 4 file *-shopee.md
+  - 4 file *-social.md
+  - 3 file chia-se-*.md
+
+  ---
+  ✅ BƯỚC 8 — Export hội thoại ra .txt
+
+  Sau khi Bước 7 xong, trong Claude Code gõ:
+  /export chat-history.txt
+  Enter. File chat-history.txt sẽ được tạo trong folder hiện tại.
+
+  ---
+  ✅ BƯỚC 9 — Kiểm tra trước khi push
+
+  Mở PowerShell mới (không phải Claude Code), gõ:
+  cd C:\Users\Admin\claude\truc-lam-an-assistant
+  dir outputs
+  dir chat-history.txt
+
+  Phải thấy đủ 10 file output + file chat-history.txt.
+
+  ---
+  ✅ BƯỚC 10 — Tạo repo trên GitHub
+
+  1. Vào https://github.com/new
+  2. Đặt tên repo: truc-lam-an-assistant
+  3. Chọn Public (để bạn học/giảng viên xem được)
+  4. KHÔNG tick "Add a README" hay "Add .gitignore"
+  5. Bấm Create repository
+  6. Trang sau khi tạo sẽ hiện 1 đoạn link kiểu:
+  https://github.com/<username>/truc-lam-an-assistant.git — copy link đó
+
+  ---
+  ✅ BƯỚC 11 — Push lên GitHub
+
+  Vẫn ở PowerShell, gõ từng lệnh (Enter sau mỗi dòng):
+
+  git init
+  git add .
+  git commit -m "BTVN buoi 4 - Truc Lam An assistant"
+  git branch -M main
+  git remote add origin <DÁN LINK GITHUB Ở ĐÂY>.git
+  git push -u origin main
+
+  ⚠️ Lệnh git remote add origin ...: chị thay <DÁN LINK GITHUB Ở ĐÂY> bằng link
+  copy ở Bước 10.
+
+  Nếu hỏi login GitHub thì làm theo hướng dẫn hiện ra.
+
+  ---
+  Chị bắt đầu Bước 7. Mỗi bước xong báo em, gặp lỗi gửi luôn em xử lý.
+
+✻ Baked for 22s
+
+❯ c:\Users\Admin\claude\truc-lam-an-assistant bây giờ tôi xuất file export sau  
+  đó hãy đẩy file export và file tôi vừa dẫn link lên github cho tôi, link git: 
+   https://github.com/nguyenvy7900/truc-lam-an-assistant                        
+● Em sẽ đẩy lên GitHub giúp chị. Trước đó em kiểm tra chat-history.txt đã tồn
+  tại chưa (chị nhớ phải /export chat-history.txt trong Claude Code session bên
+  kia trước nhé).
+
+● Bash(cd "C:/Users/Admin/claude/truc-lam-an-assistant" && ls -la
+      chat-history.txt 2>&1; echo "---"; ls outputs/)
+  ⎿  ls: cannot access 'chat-history.txt': No such file or directory
+     ---
+     shopee
+     social
+
+● Em thấy 2 vấn đề:
+
+  1. chat-history.txt chưa tồn tại — chị chưa export. Em đợi chị làm bước này
+  trong Claude Code session bên kia.
+
+  2. Output có vẻ Claude đã tổ chức theo cách khác — có 2 folder outputs/shopee/
+   và outputs/social/ thay vì file đơn lẻ. Em kiểm tra trong đó có gì:
+
+● Bash(cd "C:/Users/Admin/claude/truc-lam-an-assistant" && find outputs -type f)
+  ⎿  outputs/shopee/01-vong-go-tu-dan.md
+     outputs/shopee/02-vong-ngoc-bich-shopee.md
+     outputs/shopee/03-vong-chi-charm-kim-tien-vang-shopee.md
+     … +8 lines (ctrl+o to expand)
+
+● Output đầy đủ rồi ạ — 11 file (4 Shopee + 4 Social SP + 3 chia sẻ kiến thức).
+  Tổ chức trong 2 sub-folder cũng ổn, gọn hơn.
+
+  ---
+  Giờ chị làm 1 bước này thôi
+
+  Trong Claude Code session bên kia (đang ở folder truc-lam-an-assistant), gõ:
+
+  /export chat-history.txt
+
+  Enter. Sau đó báo em "đã export" thì em đẩy lên GitHub luôn.
+
+  (Em đang chờ file chat-history.txt xuất hiện trong folder rồi sẽ chạy git init
+   → add → commit → push origin 
+  https://github.com/nguyenvy7900/truc-lam-an-assistant.git.)
+
+✻ Baked for 32s
